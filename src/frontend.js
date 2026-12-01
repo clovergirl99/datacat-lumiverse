@@ -4,8 +4,8 @@ import { mountAccountViews } from "./account-views.js";
 import { STORE_THEME } from "./store-theme.js";
 import { loadBlockedTags, saveBlockedTags } from "./tag-preferences.js";
 
-const VERSION = "0.7.10";
-const DISPLAY_VERSION = "0.7.10";
+const VERSION = "0.7.11";
+const DISPLAY_VERSION = "0.7.11";
 const PAGE_SIZE = 24;
 const CHAT_LOADING_MIN_MS = 750;
 const MAX_MIRRORED_AVATAR_BYTES = 50 * 1024 * 1024;
@@ -1407,7 +1407,7 @@ export function setup(ctx) {
     }
     .dcv1-cover-wrap {
       position: relative;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 1 / 1;
       overflow: hidden;
       border-radius: 11px;
       background: #2a1d36;
@@ -1525,12 +1525,12 @@ export function setup(ctx) {
     .dcv1-card-description {
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 6;
       overflow: hidden;
       overflow-wrap: anywhere;
       white-space: normal;
       min-width: 0;
-      max-height: 4.35em;
+      max-height: 8.7em;
       margin: 0;
       color: var(--dc-muted);
       font-size: 11px;
@@ -4279,8 +4279,8 @@ export function setup(ctx) {
       .replace(/\*\*|__|~~|`{1,3}/g, "")
       .replace(/\s+/g, " ").trim();
     const chars = Array.from(text);
-    if (chars.length <= 240) return text;
-    return chars.slice(0, 239).join("").replace(/\s+\S*$/, "").trimEnd() + "…";
+    if (chars.length <= 600) return text;
+    return chars.slice(0, 599).join("").replace(/\s+\S*$/, "").trimEnd() + "…";
   }
 
   function renderCard(character) {

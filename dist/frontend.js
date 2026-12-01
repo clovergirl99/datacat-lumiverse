@@ -775,8 +775,8 @@ function loadBlockedTags(legacyEntries, storage) {
 }
 
 // src/frontend.js
-var VERSION = "0.7.10";
-var DISPLAY_VERSION = "0.7.10";
+var VERSION = "0.7.11";
+var DISPLAY_VERSION = "0.7.11";
 var PAGE_SIZE = 24;
 var CHAT_LOADING_MIN_MS = 750;
 var MAX_MIRRORED_AVATAR_BYTES = 50 * 1024 * 1024;
@@ -2074,7 +2074,7 @@ function setup(ctx) {
     }
     .dcv1-cover-wrap {
       position: relative;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 1 / 1;
       overflow: hidden;
       border-radius: 11px;
       background: #2a1d36;
@@ -2192,12 +2192,12 @@ function setup(ctx) {
     .dcv1-card-description {
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 6;
       overflow: hidden;
       overflow-wrap: anywhere;
       white-space: normal;
       min-width: 0;
-      max-height: 4.35em;
+      max-height: 8.7em;
       margin: 0;
       color: var(--dc-muted);
       font-size: 11px;
@@ -4692,9 +4692,9 @@ function setup(ctx) {
     template.content.querySelectorAll("p, div, section, li, h1, h2, h3, h4, h5, h6").forEach((el) => el.append(" "));
     const text = (template.content.textContent || "").replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/(?:^|\n)\s{0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+)/g, " ").replace(/\*\*|__|~~|`{1,3}/g, "").replace(/\s+/g, " ").trim();
     const chars = Array.from(text);
-    if (chars.length <= 240)
+    if (chars.length <= 600)
       return text;
-    return chars.slice(0, 239).join("").replace(/\s+\S*$/, "").trimEnd() + "…";
+    return chars.slice(0, 599).join("").replace(/\s+\S*$/, "").trimEnd() + "…";
   }
   function renderCard(character) {
     const preview = cardPreviewText(character);
