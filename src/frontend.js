@@ -4,8 +4,8 @@ import { mountAccountViews } from "./account-views.js";
 import { STORE_THEME } from "./store-theme.js";
 import { loadBlockedTags, saveBlockedTags } from "./tag-preferences.js";
 
-const VERSION = "0.7.9";
-const DISPLAY_VERSION = "0.7.9";
+const VERSION = "0.7.10";
+const DISPLAY_VERSION = "0.7.10";
 const PAGE_SIZE = 24;
 const CHAT_LOADING_MIN_MS = 750;
 const MAX_MIRRORED_AVATAR_BYTES = 50 * 1024 * 1024;
@@ -1521,6 +1521,22 @@ export function setup(ctx) {
       display: grid;
       gap: 5px;
       padding: 6px 3px 2px;
+    }
+    .dcv1-card-description {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      min-width: 0;
+      max-height: 4.35em;
+      margin: 0;
+      color: var(--dc-muted);
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.45;
+      text-align: left;
     }
     .dcv1-name {
       overflow: hidden;
@@ -4246,7 +4262,29 @@ export function setup(ctx) {
     }
   }
 
+  function cardPreviewText(character) {
+    const source = [character.description, character.summary, character.tagline]
+      .find(value => typeof value === "string" && value.trim());
+    if (!source) return "";
+    // Inert template parsing decodes entities and removes markup without loading
+    // embedded media or executing card-provided HTML.
+    const template = document.createElement("template");
+    template.innerHTML = source.slice(0, 20_000).replace(/<br\s*\/?\s*>/gi, " ");
+    template.content.querySelectorAll("script, style, iframe, object, template").forEach(el => el.remove());
+    template.content.querySelectorAll("p, div, section, li, h1, h2, h3, h4, h5, h6").forEach(el => el.append(" "));
+    const text = (template.content.textContent || "")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/(?:^|\n)\s{0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+)/g, " ")
+      .replace(/\*\*|__|~~|`{1,3}/g, "")
+      .replace(/\s+/g, " ").trim();
+    const chars = Array.from(text);
+    if (chars.length <= 240) return text;
+    return chars.slice(0, 239).join("").replace(/\s+\S*$/, "").trimEnd() + "…";
+  }
+
   function renderCard(character) {
+    const preview = cardPreviewText(character);
     const id = normalizeId(character.id);
     const lumiverseCharacterId = savedLumiverseId(id);
     const isSaved = Boolean(lumiverseCharacterId);
@@ -4285,6 +4323,7 @@ export function setup(ctx) {
               ? `<button class="dcv1-creator-link" type="button" data-creator-ref="${escapeAttribute(creatorRef)}">${escapeHtml(creator)}</button>`
               : escapeHtml(creator)}
           </div>
+          <p class="dcv1-card-description">${escapeHtml(preview || "No description available.")}</p>
           <div class="dcv1-card-actions">
             ${isSaved
               ? `

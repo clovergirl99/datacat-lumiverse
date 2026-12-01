@@ -6,6 +6,10 @@ you want, import it, and start chatting without leaving your app.
 
 ## For Lumiverse users
 
+### Card previews (v0.7.10)
+
+Browse and creator grids show a short, plain-text description directly on each card, before opening its details. Previews use the existing list response and show up to three lines on desktop and mobile.
+
 ### Quick import from collections (v0.7.9)
 
 Open **Shelf → collection** and choose **Quick import** beside a character to
