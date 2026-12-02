@@ -4,8 +4,8 @@ import { mountAccountViews } from "./account-views.js";
 import { STORE_THEME } from "./store-theme.js";
 import { loadBlockedTags, saveBlockedTags } from "./tag-preferences.js";
 
-const VERSION = "0.7.11";
-const DISPLAY_VERSION = "0.7.11";
+const VERSION = "0.7.12";
+const DISPLAY_VERSION = "0.7.12";
 const PAGE_SIZE = 24;
 const CHAT_LOADING_MIN_MS = 750;
 const MAX_MIRRORED_AVATAR_BYTES = 50 * 1024 * 1024;
@@ -1048,10 +1048,7 @@ export function setup(ctx) {
     }
     .dcv1-filter-chips {
       flex: 0 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
+      display: block;
       min-width: 0;
       padding: 0 8px 7px;
       overflow: visible;
@@ -1059,6 +1056,27 @@ export function setup(ctx) {
       background: var(--dc-panel);
     }
     .dcv1-filter-chips[hidden] { display: none; }
+    .dcv1-filter-chips > summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 2px;
+      color: var(--dc-muted);
+      font-size: 11px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .dcv1-filter-chips > summary::-webkit-details-marker { display: none; }
+    .dcv1-filter-chips > summary::before {
+      content: "›";
+      font-size: 17px;
+      line-height: 1;
+    }
+    .dcv1-filter-chips[open] > summary::before { transform: rotate(90deg); }
+    .dcv1-filter-chips > summary:focus-visible { outline: 2px solid var(--dc-accent-border); outline-offset: -2px; }
+    .dcv1-filter-chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 3px; }
+
     .dcv1-chip,
     .dcv1-tag {
       min-height: 22px;
@@ -2986,7 +3004,7 @@ export function setup(ctx) {
         </div>
       </div>
     </div>
-    <div class="dcv1-filter-chips" data-filter-chips hidden></div>
+    <details class="dcv1-filter-chips" data-filter-chips hidden></details>
     <button class="dcv1-tag-scrim" type="button" data-tag-scrim data-tags-close aria-label="Close tag browser"></button>
     <aside class="dcv1-tag-panel" data-tag-panel data-open="false" aria-hidden="true" aria-label="Browse Datacat tags">
       <header class="dcv1-tag-drawer-head">
@@ -3162,6 +3180,7 @@ export function setup(ctx) {
         : [],
     ),
     blockedTags: loadBlockedTags(persistedBrowserState?.blockedTags),
+    filterChipsCollapsed: persistedBrowserState?.filterChipsCollapsed === true,
     tagMode: "include",
     tagPanelOpen: persistedBrowserState?.tagPanelOpen === true,
     tagQuery: String(persistedBrowserState?.tagQuery || "").slice(0, 80),
@@ -3227,6 +3246,7 @@ export function setup(ctx) {
           catalogSort: state.catalogSort,
           selectedTagIds: [...state.selectedTagIds],
           blockedTags: [...state.blockedTags],
+          filterChipsCollapsed: state.filterChipsCollapsed,
           tagPanelOpen: state.tagPanelOpen,
           tagQuery: state.tagQuery,
           tagSort: state.tagSort,
@@ -3561,13 +3581,14 @@ export function setup(ctx) {
       ...[...state.blockedTags].map(([id, name]) => ({ id, name, blocked: true })),
     ];
     filterChips.hidden = state.viewMode !== "catalog" || filters.length === 0;
+    filterChips.open = !state.filterChipsCollapsed;
     filterChips.innerHTML = filters.length
-      ? `${filters.map(({ id, name, blocked }) => `
+      ? `<summary>Tag filters (${filters.length})</summary><div class="dcv1-filter-chip-list">${filters.map(({ id, name, blocked }) => `
           <button class="dcv1-chip" type="button" data-tag-remove="${id}" data-blocked="${blocked}" aria-label="${blocked ? "Unblock" : "Remove"} ${escapeAttribute(name)}">
             ${blocked ? "Blocked: " : ""}${escapeHtml(name)}
             <span aria-hidden="true">×</span>
           </button>`).join("")}
-         <button class="dcv1-tag" type="button" data-tags-clear>Clear tags</button>`
+         <button class="dcv1-tag" type="button" data-tags-clear>Clear tags</button></div>`
       : "";
     for (const button of tagModeButtons) {
       const active = button.dataset.tagMode === state.tagMode;
@@ -6833,6 +6854,11 @@ export function setup(ctx) {
     void openProfile(normalizeId(card.getAttribute("data-card")));
   }
 
+  const handleFilterChipsToggle = () => {
+    state.filterChipsCollapsed = !filterChips.open;
+    persistBrowserStateNow();
+  };
+  filterChips.addEventListener("toggle", handleFilterChipsToggle);
   root.addEventListener("click", handleSurfaceClick);
   modalHost.addEventListener("click", handleSurfaceClick);
   root.addEventListener("keydown", handleSurfaceKeydown);
@@ -7132,6 +7158,7 @@ export function setup(ctx) {
       closeMenuAfterOutsidePointer,
       true,
     );
+    filterChips.removeEventListener("toggle", handleFilterChipsToggle);
     root.removeEventListener("click", handleSurfaceClick);
     modalHost.removeEventListener("click", handleSurfaceClick);
     root.removeEventListener("keydown", handleSurfaceKeydown);

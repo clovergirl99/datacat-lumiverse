@@ -6,6 +6,10 @@ you want, import it, and start chatting without leaving your app.
 
 ## For Lumiverse users
 
+### Collapsible tag filters (v0.7.12)
+
+Choose **Tag filters (count)** above the card grid to collapse or expand selected and blocked tag chips. Collapsing keeps every filter active and remembers the choice when returning to Browse or reloading the current session.
+
 ### More description space (v0.7.11)
 
 Browse and creator cards use square covers, 25% shorter than the previous portrait layout. Description previews show up to six lines on both desktop and mobile.
