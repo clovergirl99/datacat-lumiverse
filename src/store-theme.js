@@ -39,7 +39,7 @@ export const STORE_THEME = `
   .dcv1-view-tab { flex: 1 1 0; min-width: 0; min-height: 24px; padding: 0 7px; border: 1px solid transparent; border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--dc-muted); white-space: nowrap; }
   .dcv1-view-tab:hover { color: var(--dc-text); background: var(--dc-panel-2); }
   .dcv1-view-tab[data-active="true"] { color: var(--dc-text); background: var(--dc-panel-2); border-color: var(--dc-accent-border); box-shadow: none; }
-  .dcv1-search-row { grid-template-columns: auto minmax(0,1fr) 36px; padding: 0 12px 10px; gap: 7px; background: transparent; }
+  .dcv1-search-row { grid-template-columns: auto minmax(0,1fr) auto 36px; padding: 0 12px 10px; gap: 5px; background: transparent; }
   .dcv1-button, .dcv1-search { border-color: var(--dc-border); border-radius: 7px; font-size: 11px; min-height: 30px; }
   .dcv1-button { background: var(--dc-panel-2); color: var(--dc-text); }
   .dcv1-button:hover:not(:disabled) { border-color: var(--dc-accent-border); background: var(--dc-panel-2); }

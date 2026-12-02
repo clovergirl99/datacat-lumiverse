@@ -4,8 +4,8 @@ import { mountAccountViews } from "./account-views.js";
 import { STORE_THEME } from "./store-theme.js";
 import { loadBlockedTags, saveBlockedTags } from "./tag-preferences.js";
 
-const VERSION = "0.7.12";
-const DISPLAY_VERSION = "0.7.12";
+const VERSION = "0.7.13";
+const DISPLAY_VERSION = "0.7.13";
 const PAGE_SIZE = 24;
 const CHAT_LOADING_MIN_MS = 750;
 const MAX_MIRRORED_AVATAR_BYTES = 50 * 1024 * 1024;
@@ -868,20 +868,26 @@ export function setup(ctx) {
       padding: 0 12px 6px;
     }
     .dcv1-library-tabs[hidden] { display: none; }
+    .dcv1-import-options-slot { display: contents; }
     .dcv1-import-options {
       flex: 0 0 auto;
-      padding: 5px 12px;
+      padding: 3px 12px;
       color: var(--dc-muted);
-      font-size: 11px;
+      font-size: 9px;
     }
+    .dcv1-search-row > .dcv1-import-options { padding: 0; }
     .dcv1-import-options label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 28px;
+      gap: 3px;
+      min-height: 26px;
+      white-space: nowrap;
       cursor: pointer;
     }
     .dcv1-import-options input {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 11px;
       margin: 0;
       accent-color: var(--dc-yellow);
     }
@@ -892,7 +898,7 @@ export function setup(ctx) {
     .dcv1-search-row {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 42px;
+      grid-template-columns: auto minmax(0, 1fr) auto 36px;
       gap: 6px;
       align-items: center;
       padding: 7px 8px;
@@ -2814,7 +2820,7 @@ export function setup(ctx) {
       display: none;
     }
     @media (max-width: 720px) {
-      .dcv1-search-row { grid-template-columns: minmax(0, 1fr) 42px; }
+      .dcv1-search-row { grid-template-columns: auto minmax(0, 1fr) auto 36px; }
       .dcv1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 7px; }
       .dcv1-fresh-row {
         grid-template-columns: 84px minmax(0, 1fr) 56px;
@@ -2981,11 +2987,13 @@ export function setup(ctx) {
       <button class="dcv1-view-tab" type="button" data-view-mode="library">DataCat library</button>
       <button class="dcv1-view-tab" type="button" data-view-mode="imports">In Lumiverse</button>
     </div>
+    <div class="dcv1-import-options-slot" data-import-options-slot>
     <div class="dcv1-import-options">
       <label title="Include the character's tags when importing into Lumiverse">
         <input type="checkbox" data-import-tags ${loadImportTagsPreference() ? "checked" : ""}>
         <span>Import tags</span>
       </label>
+    </div>
     </div>
     <div class="dcv1-search-row" data-search-row>
       <button class="dcv1-button dcv1-tag-toggle" type="button" data-tags-toggle aria-expanded="false">Tags</button>
@@ -3055,6 +3063,8 @@ export function setup(ctx) {
   const grid = root.querySelector("[data-grid]");
   const libraryTabs = root.querySelector("[data-library-tabs]");
   const importTagsToggle = root.querySelector("[data-import-tags]");
+  const importOptions = root.querySelector(".dcv1-import-options");
+  const importOptionsSlot = root.querySelector("[data-import-options-slot]");
   const handleImportTagsChange = () => {
     try {
       localStorage.setItem(storageKey("import_tags"), String(importTagsToggle.checked));
@@ -4907,6 +4917,12 @@ export function setup(ctx) {
       button.setAttribute("aria-current", active ? "page" : "false");
     }
     searchRow.hidden = state.viewMode !== "catalog";
+    if (state.viewMode === "catalog") {
+      if (importOptions.parentElement !== searchRow) searchRow.insertBefore(importOptions, root.querySelector("[data-catalog-sort]"));
+    } else if (importOptions.parentElement !== importOptionsSlot) {
+      // Retain access for Discover and collection imports when search is hidden.
+      importOptionsSlot.append(importOptions);
+    }
     if (isAccountPage) {
       grid.replaceChildren();
     } else if (isFresh) {

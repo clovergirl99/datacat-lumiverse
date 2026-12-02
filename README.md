@@ -6,6 +6,10 @@ you want, import it, and start chatting without leaving your app.
 
 ## For Lumiverse users
 
+### Compact import option (v0.7.13)
+
+In Browse, the smaller **Import tags** checkbox sits on the search row. The same saved option remains available on other views that do not show search.
+
 ### Collapsible tag filters (v0.7.12)
 
 Choose **Tag filters (count)** above the card grid to collapse or expand selected and blocked tag chips. Collapsing keeps every filter active and remembers the choice when returning to Browse or reloading the current session.
